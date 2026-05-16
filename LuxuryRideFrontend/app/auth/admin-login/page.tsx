@@ -33,11 +33,11 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <Card className="w-full max-w-md border-border/80">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Shield className="h-12 w-12 text-red-600" />
+            <Shield className="h-12 w-12 text-primary" />
           </div>
           <CardTitle className="text-2xl">Admin Access</CardTitle>
           <CardDescription>Sign in to the admin dashboard</CardDescription>
@@ -72,11 +72,11 @@ export default function AdminLoginPage() {
           </form>
 
           <div className="mt-6 text-center space-y-2">
-            <Link href="/auth/login" className="text-sm text-blue-600 hover:underline">
+            <Link href="/auth/login" className="text-sm text-primary hover:underline">
               Login as User
             </Link>
             <div>
-              <Link href="/" className="text-sm text-gray-600 hover:underline">
+              <Link href="/" className="text-sm text-muted-foreground hover:text-primary hover:underline">
                 Back to Home
               </Link>
             </div>

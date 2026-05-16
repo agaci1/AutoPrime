@@ -120,23 +120,23 @@ export default function AdminPurchaseHistoryPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navigation isAuthenticated={true} isAdmin={true} onLogout={handleLogout} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Purchase History</h1>
-          <p className="text-gray-600">View all customer transactions and rental history</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Purchase History</h1>
+          <p className="text-muted-foreground">View all customer transactions and rental history</p>
         </div>
 
         {/* Stats Cards */}
@@ -178,7 +178,7 @@ export default function AdminPurchaseHistoryPage() {
         {/* Search and Filter */}
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
               placeholder="Search by customer name, email, or car..."
               value={searchTerm}
@@ -212,23 +212,25 @@ export default function AdminPurchaseHistoryPage() {
         {/* Transactions List */}
         <div className="space-y-4">
           {transactions.map((transaction) => (
-            <Card key={transaction.id} className="hover:shadow-md transition-shadow">
+            <Card key={transaction.id} className="border-border/80 hover:shadow-md transition-shadow">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <CardTitle className="flex items-center gap-2">
-                    <Car className="h-5 w-5" />
+                    <Car className="h-5 w-5 text-primary" />
                     {transaction.carName}
                   </CardTitle>
                   <div className="flex gap-2">
                     <Badge
                       variant="outline"
                       className={
-                        transaction.type === "rental" ? "bg-blue-50 text-blue-700" : "bg-green-50 text-green-700"
+                        transaction.type === "rental"
+                          ? "border-primary/30 bg-primary/10 text-primary"
+                          : "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                       }
                     >
                       {transaction.type === "rental" ? "Rental" : "Purchase"}
                     </Badge>
-                    <Badge variant={transaction.status === "completed" ? "default" : "secondary"}>
+                    <Badge variant={transaction.status === "completed" ? "success" : "warning"}>
                       {transaction.status}
                     </Badge>
                   </div>
@@ -236,16 +238,16 @@ export default function AdminPurchaseHistoryPage() {
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-4 gap-4">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <User className="h-4 w-4" />
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <User className="h-4 w-4 text-primary" />
                     <div>
-                      <p className="font-medium">{transaction.customerName}</p>
-                      <p className="text-sm text-gray-500">{transaction.customerEmail}</p>
+                      <p className="font-medium text-foreground">{transaction.customerName}</p>
+                      <p className="text-sm text-muted-foreground">{transaction.customerEmail}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Calendar className="h-4 w-4" />
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Calendar className="h-4 w-4 text-primary" />
                     <div>
                       <p className="text-sm">
                         {new Date(transaction.date).toLocaleDateString()}
@@ -254,16 +256,14 @@ export default function AdminPurchaseHistoryPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <DollarSign className="h-4 w-4" />
-                    <span className="font-semibold text-lg">${transaction.amount.toLocaleString()}</span>
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <DollarSign className="h-4 w-4 text-primary" />
+                    <span className="font-semibold text-lg text-foreground">${transaction.amount.toLocaleString()}</span>
                   </div>
 
                   <div className="flex items-center justify-end">
                     {transaction.status === "active" && transaction.type === "rental" && (
-                      <Badge variant="outline" className="bg-yellow-50 text-yellow-700">
-                        Ongoing Rental
-                      </Badge>
+                      <Badge variant="warning">Ongoing Rental</Badge>
                     )}
                   </div>
                 </div>
@@ -274,7 +274,7 @@ export default function AdminPurchaseHistoryPage() {
 
         {transactions.length === 0 && (
           <div className="text-center py-12">
-            <div className="text-gray-400 mb-4">
+            <div className="text-muted-foreground/50 mb-4">
               <svg className="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
@@ -284,7 +284,7 @@ export default function AdminPurchaseHistoryPage() {
                 />
               </svg>
             </div>
-            <p className="text-gray-500 text-lg">No transactions found matching your criteria.</p>
+            <p className="text-muted-foreground text-lg">No transactions found matching your criteria.</p>
           </div>
         )}
       </div>

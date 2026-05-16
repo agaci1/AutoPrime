@@ -55,29 +55,33 @@ export default function PurchaseHistoryPage() {
   }
 
   if (!isAuthenticated) {
-    return <div>Loading...</div>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navigation isAuthenticated={true} onLogout={handleLogout} />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Purchase History</h1>
-          <p className="text-gray-600">View your rental and purchase history</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Purchase History</h1>
+          <p className="text-muted-foreground">View your rental and purchase history</p>
         </div>
 
         <div className="space-y-6">
           {purchaseHistory.map((transaction) => (
-            <Card key={transaction.id}>
+            <Card key={transaction.id} className="border-border/80">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <CardTitle className="flex items-center gap-2">
-                    <Car className="h-5 w-5" />
+                    <Car className="h-5 w-5 text-primary" />
                     {transaction.carName}
                   </CardTitle>
-                  <Badge variant={transaction.status === "completed" ? "default" : "secondary"}>
+                  <Badge variant={transaction.status === "completed" ? "success" : "warning"}>
                     {transaction.status}
                   </Badge>
                 </div>
@@ -88,24 +92,26 @@ export default function PurchaseHistoryPage() {
                     <Badge
                       variant="outline"
                       className={
-                        transaction.type === "rental" ? "bg-blue-50 text-blue-700" : "bg-green-50 text-green-700"
+                        transaction.type === "rental"
+                          ? "border-primary/30 bg-primary/10 text-primary"
+                          : "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                       }
                     >
                       {transaction.type === "rental" ? "Rental" : "Purchase"}
                     </Badge>
                   </div>
 
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Calendar className="h-4 w-4" />
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Calendar className="h-4 w-4 text-primary" />
                     <span className="text-sm">
                       {new Date(transaction.date).toLocaleDateString()}
                       {transaction.endDate && ` - ${new Date(transaction.endDate).toLocaleDateString()}`}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <DollarSign className="h-4 w-4" />
-                    <span className="font-semibold">${transaction.amount.toLocaleString()}</span>
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <DollarSign className="h-4 w-4 text-primary" />
+                    <span className="font-semibold text-foreground">${transaction.amount.toLocaleString()}</span>
                   </div>
                 </div>
               </CardContent>
@@ -115,8 +121,8 @@ export default function PurchaseHistoryPage() {
 
         {purchaseHistory.length === 0 && (
           <div className="text-center py-12">
-            <Car className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500 text-lg">No purchase history found.</p>
+            <Car className="h-16 w-16 text-muted-foreground/40 mx-auto mb-4" />
+            <p className="text-muted-foreground text-lg">No purchase history found.</p>
           </div>
         )}
       </div>

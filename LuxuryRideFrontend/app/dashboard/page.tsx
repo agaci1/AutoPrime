@@ -1,18 +1,58 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import Image from "next/image"
 import { Navigation } from "@/components/navigation"
+import { FleetCarImage } from "@/components/fleet-car-image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, DollarSign } from "lucide-react"
+import {
+  loadRentalFleet,
+  loadSalesFleet,
+  RENTAL_FLEET_UPDATED,
+  SALES_FLEET_UPDATED,
+} from "@/lib/fleet-storage"
+import { defaultRentalFleet, defaultSalesFleet } from "@/lib/default-fleet"
+
+type FeaturedRow = {
+  id: number
+  name: string
+  type: string
+  image: string
+  available: boolean
+  rentLabel: string
+  buyLabel: string
+}
+
+function buildFeaturedRows(): FeaturedRow[] {
+  const rentals = loadRentalFleet(defaultRentalFleet).slice(0, 3)
+  const sales = loadSalesFleet(defaultSalesFleet)
+  const saleBy = new Map(sales.map((s) => [s.name.trim().toLowerCase(), s]))
+  return rentals.map((r) => {
+    const m = saleBy.get(r.name.trim().toLowerCase())
+    return {
+      id: r.id,
+      name: r.name,
+      type: r.type,
+      image: r.image,
+      available: r.available,
+      rentLabel: `$${r.price}/day`,
+      buyLabel: m ? `$${m.price.toLocaleString()}` : "—",
+    }
+  })
+}
 
 export default function DashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [featured, setFeatured] = useState<FeaturedRow[]>(() => buildFeaturedRows())
   const router = useRouter()
+
+  const reloadFeatured = useCallback(() => {
+    setFeatured(buildFeaturedRows())
+  }, [])
 
   useEffect(() => {
     const auth = localStorage.getItem("userAuth")
@@ -23,31 +63,46 @@ export default function DashboardPage() {
     }
   }, [router])
 
+  useEffect(() => {
+    reloadFeatured()
+    window.addEventListener(RENTAL_FLEET_UPDATED, reloadFeatured)
+    window.addEventListener(SALES_FLEET_UPDATED, reloadFeatured)
+    window.addEventListener("storage", reloadFeatured)
+    return () => {
+      window.removeEventListener(RENTAL_FLEET_UPDATED, reloadFeatured)
+      window.removeEventListener(SALES_FLEET_UPDATED, reloadFeatured)
+      window.removeEventListener("storage", reloadFeatured)
+    }
+  }, [reloadFeatured])
+
   const handleLogout = () => {
     localStorage.removeItem("userAuth")
     router.push("/")
   }
 
   if (!isAuthenticated) {
-    return <div>Loading...</div>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navigation isAuthenticated={true} onLogout={handleLogout} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Welcome to AutoPrime</h1>
-          <p className="text-gray-600 mt-2">Choose from our rental or sales options</p>
+          <h1 className="text-3xl font-bold text-foreground">Welcome to AutoPrime</h1>
+          <p className="mt-2 text-muted-foreground">Choose from our rental or sales options</p>
         </div>
 
-        {/* Quick Actions */}
-        <div className="grid md:grid-cols-2 gap-6 mb-12">
-          <Card className="hover:shadow-lg transition-shadow">
+        <div className="mb-12 grid gap-6 md:grid-cols-2">
+          <Card className="border-border/80 transition-all hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calendar className="h-6 w-6 text-blue-600" />
+                <Calendar className="h-6 w-6 text-primary" />
                 Car Rentals
               </CardTitle>
               <CardDescription>Browse and book rental vehicles</CardDescription>
@@ -59,10 +114,10 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow">
+          <Card className="border-border/80 transition-all hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-6 w-6 text-green-600" />
+                <DollarSign className="h-6 w-6 text-primary" />
                 Car Sales
               </CardTitle>
               <CardDescription>Browse and purchase vehicles</CardDescription>
@@ -75,61 +130,40 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Featured Cars */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Featured Vehicles</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                id: 1,
-                name: "BMW X5",
-                type: "SUV",
-                price: "$89/day",
-                salePrice: "$45,000",
-                image: "/placeholder.svg?height=200&width=300",
-                available: true,
-              },
-              {
-                id: 2,
-                name: "Mercedes C-Class",
-                type: "Sedan",
-                price: "$75/day",
-                salePrice: "$38,000",
-                image: "/placeholder.svg?height=200&width=300",
-                available: true,
-              },
-              {
-                id: 3,
-                name: "Audi A4",
-                type: "Sedan",
-                price: "$65/day",
-                salePrice: "$35,000",
-                image: "/placeholder.svg?height=200&width=300",
-                available: false,
-              },
-            ].map((car) => (
-              <Card key={car.id} className="overflow-hidden">
-                <Image
+          <h2 className="mb-6 text-2xl font-bold text-foreground">Featured Vehicles</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {featured.map((car) => (
+              <Card
+                key={car.id}
+                className="group overflow-hidden border-border/80 transition-all hover:border-primary/25"
+              >
+                <FleetCarImage
                   src={car.image || "/placeholder.svg"}
                   alt={car.name}
-                  width={300}
-                  height={200}
-                  className="w-full h-48 object-cover"
+                  className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
                 <CardContent className="p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-lg font-semibold">{car.name}</h3>
-                    <Badge variant={car.available ? "default" : "secondary"}>
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <h3 className="text-lg font-semibold text-foreground">{car.name}</h3>
+                    <Badge variant={car.available ? "success" : "warning"}>
                       {car.available ? "Available" : "Rented"}
                     </Badge>
                   </div>
-                  <p className="text-gray-600 mb-2">{car.type}</p>
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="text-sm text-gray-500">Rent: {car.price}</p>
-                      <p className="text-sm text-gray-500">Buy: {car.salePrice}</p>
+                  <p className="mb-3 text-muted-foreground">{car.type}</p>
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="text-sm">
+                      <p className="text-muted-foreground">
+                        Rent: <span className="font-semibold text-primary">{car.rentLabel}</span>
+                      </p>
+                      <p className="text-muted-foreground">
+                        Buy:{" "}
+                        <span className="font-semibold text-foreground">
+                          {car.buyLabel === "—" ? "Ask us" : car.buyLabel}
+                        </span>
+                      </p>
                     </div>
-                    <Button size="sm" disabled={!car.available}>
+                    <Button size="sm" disabled={!car.available} className="shrink-0 font-semibold">
                       {car.available ? "Book Now" : "Unavailable"}
                     </Button>
                   </div>

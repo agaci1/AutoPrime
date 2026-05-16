@@ -4,7 +4,26 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a3f85e73-3fda-44ef-97ee-8c31abec032b" name="Changes" comment="" />
+    <list default="true" id="a3f85e73-3fda-44ef-97ee-8c31abec032b" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/about/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/about/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/dashboard/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/dashboard/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/manage-rentals/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/manage-rentals/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/manage-sales/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/manage-sales/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/purchase-history/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/admin/purchase-history/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/auth/admin-login/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/auth/admin-login/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/auth/login/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/auth/login/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/contact/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/contact/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/dashboard/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/dashboard/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/globals.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/layout.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/purchase-history/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/purchase-history/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/rentals/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/rentals/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/app/sales/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/app/sales/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/components/navigation.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/components/navigation.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../LuxuryRideFrontend/components/ui/badge.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/../LuxuryRideFrontend/components/ui/badge.tsx" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -19,12 +38,12 @@
     &quot;assignee&quot;: &quot;agaci1&quot;
   }
 }</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/agaci1/ProtikFinalProject.git&quot;,
-    &quot;accountId&quot;: &quot;41e36323-ca41-4210-8504-836c61bf0e91&quot;
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/agaci1/ProtikFinalProject",
+    "accountId": "41e36323-ca41-4210-8504-836c61bf0e91"
   }
-}</component>
+}]]></component>
   <component name="MavenImportPreferences">
     <option name="generalSettings">
       <MavenGeneralSettings>
@@ -40,28 +59,37 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
-    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
-    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
-    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;Spring Boot.LuxuryRideApplication.executor&quot;: &quot;Run&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/alkeogaci/Documents/LuxuryRide/LuxuryRideBackend&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "Spring Boot.LuxuryRideApplication (1).executor": "Run",
+    "Spring Boot.LuxuryRideApplication.executor": "Run",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/alkeogaci/Documents/ProtikFinalProject-1/LuxuryRideBackend",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
-  <component name="RunManager">
+}]]></component>
+  <component name="RunManager" selected="Spring Boot.LuxuryRideApplication (1)">
+    <configuration name="LuxuryRideApplication (1)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="LuxuryRideBackend" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="luxuryride.LuxuryRideApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="LuxuryRideApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="LuxuryRide" />
+      <module name="LuxuryRideBackend" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.agency.backend.luxuryride.LuxuryRideApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
@@ -91,6 +119,7 @@
       <workItem from="1750587298081" duration="5000" />
       <workItem from="1750587368607" duration="353000" />
       <workItem from="1750588049506" duration="9000" />
+      <workItem from="1778437385176" duration="1240000" />
     </task>
     <servers />
   </component>

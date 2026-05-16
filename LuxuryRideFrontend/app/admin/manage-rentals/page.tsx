@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
@@ -15,62 +14,24 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
-  DialogFooter,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Edit, Trash2 } from "lucide-react"
-
-const initialRentalCars = [
-  {
-    id: 1,
-    name: "BMW X5",
-    type: "SUV",
-    price: 89,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2023,
-    fuel: "Gasoline",
-  },
-  {
-    id: 2,
-    name: "Mercedes C-Class",
-    type: "Sedan",
-    price: 75,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2022,
-    fuel: "Gasoline",
-  },
-  {
-    id: 3,
-    name: "Audi A4",
-    type: "Sedan",
-    price: 65,
-    image: "/placeholder.svg?height=200&width=300",
-    available: false,
-    year: 2023,
-    fuel: "Gasoline",
-  },
-  {
-    id: 4,
-    name: "Toyota Camry",
-    type: "Sedan",
-    price: 45,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2022,
-    fuel: "Hybrid",
-  },
-]
+import { Plus, Edit, Trash2, ImageIcon } from "lucide-react"
+import type { StoredRentalCar } from "@/lib/fleet-storage"
+import { loadRentalFleet, saveRentalFleet } from "@/lib/fleet-storage"
+import { defaultRentalFleet } from "@/lib/default-fleet"
+import { FleetCarImage } from "@/components/fleet-car-image"
+import { cn } from "@/lib/utils"
 
 export default function ManageRentalsPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [cars, setCars] = useState(initialRentalCars)
+  const [cars, setCars] = useState<StoredRentalCar[]>(defaultRentalFleet)
+  const [hydrated, setHydrated] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [editingCar, setEditingCar] = useState<any>(null)
+  const [editingCar, setEditingCar] = useState<StoredRentalCar | null>(null)
   const [formData, setFormData] = useState({
     name: "",
     type: "",
@@ -78,24 +39,33 @@ export default function ManageRentalsPage() {
     year: "",
     fuel: "",
     available: true,
+    image: "",
   })
   const router = useRouter()
 
   useEffect(() => {
     const auth = localStorage.getItem("adminAuth")
-    if (!auth) {
-      router.push("/auth/admin-login")
-    } else {
-      setIsAuthenticated(true)
-    }
+    if (!auth) router.push("/auth/admin-login")
+    else setIsAuthenticated(true)
   }, [router])
+
+  useEffect(() => {
+    const loaded = loadRentalFleet(defaultRentalFleet)
+    setCars(loaded)
+    setHydrated(true)
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    saveRentalFleet(cars)
+  }, [cars, hydrated])
 
   const handleLogout = () => {
     localStorage.removeItem("adminAuth")
     router.push("/")
   }
 
-  const handleAddCar = () => {
+  const openAdd = () => {
     setEditingCar(null)
     setFormData({
       name: "",
@@ -104,11 +74,12 @@ export default function ManageRentalsPage() {
       year: "",
       fuel: "",
       available: true,
+      image: "",
     })
     setIsDialogOpen(true)
   }
 
-  const handleEditCar = (car: any) => {
+  const handleEditCar = (car: StoredRentalCar) => {
     setEditingCar(car)
     setFormData({
       name: car.name,
@@ -117,82 +88,132 @@ export default function ManageRentalsPage() {
       year: car.year.toString(),
       fuel: car.fuel,
       available: car.available,
+      image: car.image,
     })
     setIsDialogOpen(true)
   }
 
   const handleDeleteCar = (carId: number) => {
-    setCars(cars.filter((car) => car.id !== carId))
+    setCars((prev) => prev.filter((car) => car.id !== carId))
+  }
+
+  const onImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !file.type.startsWith("image/")) return
+    const reader = new FileReader()
+    reader.onload = () => setFormData((prev) => ({ ...prev, image: String(reader.result || "") }))
+    reader.readAsDataURL(file)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    const imageSrc = formData.image.trim() || "/placeholder.svg?height=200&width=300"
 
     if (editingCar) {
-      // Update existing car
-      setCars(
-        cars.map((car) =>
+      setCars((prev) =>
+        prev.map((car) =>
           car.id === editingCar.id
             ? {
                 ...car,
                 name: formData.name,
                 type: formData.type,
-                price: Number.parseInt(formData.price),
-                year: Number.parseInt(formData.year),
+                price: Number.parseInt(formData.price, 10),
+                year: Number.parseInt(formData.year, 10),
                 fuel: formData.fuel,
                 available: formData.available,
+                image: imageSrc,
               }
             : car,
         ),
       )
     } else {
-      // Add new car
-      const newCar = {
-        id: Math.max(...cars.map((c) => c.id)) + 1,
+      const nextId = Math.max(0, ...cars.map((c) => c.id)) + 1
+      const newCar: StoredRentalCar = {
+        id: nextId,
         name: formData.name,
         type: formData.type,
-        price: Number.parseInt(formData.price),
-        year: Number.parseInt(formData.year),
+        price: Number.parseInt(formData.price, 10),
+        year: Number.parseInt(formData.year, 10),
         fuel: formData.fuel,
         available: formData.available,
-        image: "/placeholder.svg?height=200&width=300",
+        image: imageSrc,
       }
-      setCars([...cars, newCar])
+      setCars((prev) => [...prev, newCar])
     }
-
     setIsDialogOpen(false)
   }
 
   if (!isAuthenticated) {
-    return <div>Loading...</div>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    )
   }
 
+  const previewSrc = formData.image || "/placeholder.svg?height=200&width=300"
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navigation isAuthenticated={true} isAdmin={true} onLogout={handleLogout} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex justify-between items-center mb-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Manage Rental Cars</h1>
-            <p className="text-gray-600 mt-2">Add, edit, or remove rental vehicles</p>
+            <h1 className="text-3xl font-bold text-foreground">Manage Rental Cars</h1>
+            <p className="mt-2 text-muted-foreground">Add, edit, or remove rental vehicles</p>
           </div>
 
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button onClick={handleAddCar} className="bg-blue-600 hover:bg-blue-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Car
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+          <Button type="button" onClick={openAdd}>
+            <Plus className="mr-2 h-4 w-4" />
+            Add Car
+          </Button>
+        </div>
+
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="border-border bg-card sm:max-w-[460px]">
               <DialogHeader>
-                <DialogTitle>{editingCar ? "Edit Car" : "Add New Car"}</DialogTitle>
-                <DialogDescription>
-                  {editingCar ? "Update the car details below." : "Add a new car to the rental fleet."}
+                <DialogTitle className="text-foreground">{editingCar ? "Edit Car" : "Add New Car"}</DialogTitle>
+                <DialogDescription className="text-muted-foreground">
+                  {editingCar ? "Update the car details and photo." : "Upload a photo or paste an image URL."}
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="overflow-hidden rounded-lg border border-border bg-muted/40">
+                  <div className="relative aspect-[16/10] w-full bg-black/60">
+                    {previewSrc.startsWith("data:") ? (
+                      <img src={previewSrc || "/placeholder.svg"} alt="" className="size-full object-cover" />
+                    ) : (
+                      <Image
+                        src={previewSrc}
+                        alt="Preview"
+                        fill
+                        className="object-cover"
+                        sizes="460px"
+                        unoptimized={
+                          previewSrc.startsWith("/placeholder") || previewSrc.includes("placeholder.svg")
+                        }
+                      />
+                    )}
+                    <label className="absolute bottom-3 right-3 inline-flex cursor-pointer items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-lg hover:bg-primary/90">
+                      <ImageIcon className="h-4 w-4" />
+                      Upload
+                      <input type="file" accept="image/*" className="hidden" onChange={onImageFile} />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="imageUrl">Image URL (optional)</Label>
+                  <Input
+                    id="imageUrl"
+                    placeholder="https://… or leave empty after upload"
+                    value={formData.image.startsWith("data:") ? "" : formData.image}
+                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                    className="border-border focus-visible:ring-primary"
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="name">Car Name</Label>
                   <Input
@@ -201,12 +222,14 @@ export default function ManageRentalsPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
+                    className="border-border focus-visible:ring-primary"
                   />
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="type">Type</Label>
                   <Select value={formData.type} onValueChange={(value) => setFormData({ ...formData, type: value })}>
-                    <SelectTrigger>
+                    <SelectTrigger className="border-border focus:ring-primary">
                       <SelectValue placeholder="Select car type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -217,6 +240,7 @@ export default function ManageRentalsPage() {
                     </SelectContent>
                   </Select>
                 </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="price">Price per day ($)</Label>
@@ -227,6 +251,7 @@ export default function ManageRentalsPage() {
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                       required
+                      className="border-border focus-visible:ring-primary"
                     />
                   </div>
                   <div className="space-y-2">
@@ -238,13 +263,15 @@ export default function ManageRentalsPage() {
                       value={formData.year}
                       onChange={(e) => setFormData({ ...formData, year: e.target.value })}
                       required
+                      className="border-border focus-visible:ring-primary"
                     />
                   </div>
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="fuel">Fuel Type</Label>
                   <Select value={formData.fuel} onValueChange={(value) => setFormData({ ...formData, fuel: value })}>
-                    <SelectTrigger>
+                    <SelectTrigger className="border-border focus:ring-primary">
                       <SelectValue placeholder="Select fuel type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -255,69 +282,70 @@ export default function ManageRentalsPage() {
                     </SelectContent>
                   </Select>
                 </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="available">Availability</Label>
+                  <Label>Availability</Label>
                   <Select
                     value={formData.available.toString()}
                     onValueChange={(value) => setFormData({ ...formData, available: value === "true" })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="border-border focus:ring-primary">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="true">Available</SelectItem>
-                      <SelectItem value="false">Not Available</SelectItem>
+                      <SelectItem value="false">Rented</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <DialogFooter>
+
+                <DialogFooter className="gap-2">
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Cancel
                   </Button>
-                  <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
-                    {editingCar ? "Update Car" : "Add Car"}
-                  </Button>
+                  <Button type="submit">{editingCar ? "Update Car" : "Add Car"}</Button>
                 </DialogFooter>
               </form>
-            </DialogContent>
-          </Dialog>
-        </div>
+          </DialogContent>
+        </Dialog>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {cars.map((car) => (
-            <Card key={car.id} className="overflow-hidden">
-              <Image
+            <Card
+              key={car.id}
+              className={cn(
+                "overflow-hidden border-border/80 bg-card transition-all hover:border-primary/25 hover:shadow-xl hover:shadow-primary/5",
+              )}
+            >
+              <FleetCarImage
                 src={car.image || "/placeholder.svg"}
                 alt={car.name}
-                width={300}
-                height={200}
-                className="w-full h-48 object-cover"
+                className="h-48 w-full object-cover"
               />
-              <CardHeader>
-                <div className="flex justify-between items-start">
-                  <CardTitle className="text-lg">{car.name}</CardTitle>
-                  <Badge variant={car.available ? "default" : "secondary"}>
-                    {car.available ? "Available" : "Rented"}
-                  </Badge>
+              <CardHeader className="space-y-0 pb-2">
+                <div className="flex items-start justify-between gap-3">
+                  <CardTitle className="text-lg text-foreground">{car.name}</CardTitle>
+                  <Badge variant={car.available ? "success" : "warning"}>{car.available ? "Available" : "Rented"}</Badge>
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-gray-600 mb-2">
+                <p className="mb-3 text-muted-foreground">
                   {car.type} • {car.year} • {car.fuel}
                 </p>
-                <p className="text-2xl font-bold text-blue-600 mb-4">${car.price}/day</p>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => handleEditCar(car)}>
-                    <Edit className="h-4 w-4 mr-1" />
+                <p className="mb-5 text-2xl font-bold text-primary">${car.price}/day</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" className="border-border hover:border-primary/50" type="button" onClick={() => handleEditCar(car)}>
+                    <Edit className="mr-1 h-4 w-4" />
                     Edit
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
+                    type="button"
+                    className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => handleDeleteCar(car.id)}
-                    className="text-red-600 hover:text-red-700"
                   >
-                    <Trash2 className="h-4 w-4 mr-1" />
+                    <Trash2 className="mr-1 h-4 w-4" />
                     Delete
                   </Button>
                 </div>

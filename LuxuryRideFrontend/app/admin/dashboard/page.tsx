@@ -27,17 +27,21 @@ export default function AdminDashboardPage() {
   }
 
   if (!isAuthenticated) {
-    return <div>Loading...</div>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navigation isAuthenticated={true} isAdmin={true} onLogout={handleLogout} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-gray-600 mt-2">Manage your car rental and sales business</p>
+          <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
+          <p className="text-muted-foreground mt-2">Manage your car rental and sales business</p>
         </div>
 
         {/* Stats Cards */}
@@ -92,7 +96,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Car className="h-6 w-6 text-blue-600" />
+                <Car className="h-6 w-6 text-primary" />
                 Manage Rentals
               </CardTitle>
               <CardDescription>Add, edit, or remove rental vehicles</CardDescription>
@@ -107,7 +111,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-6 w-6 text-green-600" />
+                <DollarSign className="h-6 w-6 text-primary" />
                 Manage Sales
               </CardTitle>
               <CardDescription>Add, edit, or remove cars for sale</CardDescription>
@@ -122,7 +126,7 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-6 w-6 text-purple-600" />
+                <TrendingUp className="h-6 w-6 text-primary" />
                 Purchase History
               </CardTitle>
               <CardDescription>View all customer transactions</CardDescription>

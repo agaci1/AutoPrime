@@ -1,85 +1,30 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
 import { Navigation } from "@/components/navigation"
+import { FleetCarImage } from "@/components/fleet-car-image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Filter } from "lucide-react"
-
-const rentalCars = [
-  {
-    id: 1,
-    name: "BMW X5",
-    type: "SUV",
-    price: 89,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2023,
-    fuel: "Gasoline",
-  },
-  {
-    id: 2,
-    name: "Mercedes C-Class",
-    type: "Sedan",
-    price: 75,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2022,
-    fuel: "Gasoline",
-  },
-  {
-    id: 3,
-    name: "Audi A4",
-    type: "Sedan",
-    price: 65,
-    image: "/placeholder.svg?height=200&width=300",
-    available: false,
-    year: 2023,
-    fuel: "Gasoline",
-  },
-  {
-    id: 4,
-    name: "Toyota Camry",
-    type: "Sedan",
-    price: 45,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2022,
-    fuel: "Hybrid",
-  },
-  {
-    id: 5,
-    name: "Honda CR-V",
-    type: "SUV",
-    price: 55,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2023,
-    fuel: "Gasoline",
-  },
-  {
-    id: 6,
-    name: "Tesla Model 3",
-    type: "Sedan",
-    price: 85,
-    image: "/placeholder.svg?height=200&width=300",
-    available: true,
-    year: 2023,
-    fuel: "Electric",
-  },
-]
+import type { StoredRentalCar } from "@/lib/fleet-storage"
+import { loadRentalFleet, RENTAL_FLEET_UPDATED } from "@/lib/fleet-storage"
+import { defaultRentalFleet } from "@/lib/default-fleet"
+import { Search, Filter, Heart } from "lucide-react"
 
 export default function RentalsPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [fleet, setFleet] = useState<StoredRentalCar[]>(defaultRentalFleet)
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState("all")
-  const [filteredCars, setFilteredCars] = useState(rentalCars)
+  const [filteredCars, setFilteredCars] = useState<StoredRentalCar[]>(defaultRentalFleet)
   const router = useRouter()
+
+  const refreshFleet = useCallback(() => {
+    setFleet(loadRentalFleet(defaultRentalFleet))
+  }, [])
 
   useEffect(() => {
     const auth = localStorage.getItem("userAuth")
@@ -91,7 +36,18 @@ export default function RentalsPage() {
   }, [router])
 
   useEffect(() => {
-    let filtered = rentalCars.filter(
+    refreshFleet()
+    const onUpdate = () => refreshFleet()
+    window.addEventListener(RENTAL_FLEET_UPDATED, onUpdate)
+    window.addEventListener("storage", onUpdate)
+    return () => {
+      window.removeEventListener(RENTAL_FLEET_UPDATED, onUpdate)
+      window.removeEventListener("storage", onUpdate)
+    }
+  }, [refreshFleet])
+
+  useEffect(() => {
+    let filtered = fleet.filter(
       (car) =>
         car.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         car.type.toLowerCase().includes(searchTerm.toLowerCase()),
@@ -102,7 +58,7 @@ export default function RentalsPage() {
     }
 
     setFilteredCars(filtered)
-  }, [searchTerm, filterType])
+  }, [searchTerm, filterType, fleet])
 
   const handleLogout = () => {
     localStorage.removeItem("userAuth")
@@ -115,23 +71,27 @@ export default function RentalsPage() {
   }
 
   if (!isAuthenticated) {
-    return <div>Loading...</div>
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
+        Loading…
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <Navigation isAuthenticated={true} onLogout={handleLogout} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Car Rentals</h1>
-          <p className="text-gray-600">Find the perfect rental car for your needs</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Car Rentals</h1>
+          <p className="text-muted-foreground">Find the perfect rental car for your needs</p>
         </div>
 
         {/* Search and Filter */}
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
               placeholder="Search cars..."
               value={searchTerm}
@@ -156,30 +116,46 @@ export default function RentalsPage() {
         {/* Cars Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCars.map((car) => (
-            <Card key={car.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-              <Image
-                src={car.image || "/placeholder.svg"}
-                alt={car.name}
-                width={300}
-                height={200}
-                className="w-full h-48 object-cover"
-              />
-              <CardContent className="p-6">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="text-xl font-semibold">{car.name}</h3>
-                  <Badge variant={car.available ? "default" : "secondary"}>
+            <Card
+              key={car.id}
+              className="group overflow-hidden border-border/80 transition-all hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5"
+            >
+              <div className="relative">
+                <FleetCarImage
+                  src={car.image || "/placeholder.svg"}
+                  alt={car.name}
+                  className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+                <button
+                  type="button"
+                  className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/70 text-primary backdrop-blur-sm hover:bg-background/90"
+                  aria-label="Add to wishlist"
+                >
+                  <Heart className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+                <div className="absolute right-3 top-3">
+                  <Badge variant={car.available ? "success" : "warning"}>
                     {car.available ? "Available" : "Rented"}
                   </Badge>
                 </div>
-                <p className="text-gray-600 mb-2">
+              </div>
+              <CardContent className="p-6">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="text-xl font-semibold text-foreground">{car.name}</h3>
+                </div>
+                <p className="text-muted-foreground mb-2">
                   {car.type} • {car.year} • {car.fuel}
                 </p>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-2xl font-bold text-blue-600">${car.price}</p>
-                    <p className="text-sm text-gray-500">per day</p>
+                    <p className="text-2xl font-bold text-primary">${car.price}</p>
+                    <p className="text-sm text-muted-foreground">per day</p>
                   </div>
-                  <Button onClick={() => handleBookCar(car.id)} disabled={!car.available}>
+                  <Button
+                    onClick={() => handleBookCar(car.id)}
+                    disabled={!car.available}
+                    className="font-semibold"
+                  >
                     {car.available ? "Book Now" : "Unavailable"}
                   </Button>
                 </div>
@@ -190,7 +166,7 @@ export default function RentalsPage() {
 
         {filteredCars.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No cars found matching your criteria.</p>
+            <p className="text-muted-foreground text-lg">No cars found matching your criteria.</p>
           </div>
         )}
       </div>
